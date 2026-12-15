@@ -421,15 +421,21 @@ impl Render for MessageWindow {
         }
         let full_reply = compose.is_some() && reply_rect.is_none() && dock.is_none();
         let original = self.original && m.has_html() && m.loaded;
+        if m.loaded {
+            self.owner.update(cx, |n, cx| n.prepare_translation(&m, cx));
+        }
         let thread = self.thread();
         // The open messages' emails, shown, and the folded ones' loaded hidden, as in the
         // main window.
         let wanted = if original {
-            let history = &self.owner.read(cx).history_shown;
-            let images_from = &self.owner.read(cx).settings.images_from;
-            crate::mail_views::wanted(&m, &thread, false, history, |header| {
+            let n = self.owner.read(cx);
+            let history = &n.history_shown;
+            let images_from = &n.settings.images_from;
+            let mut wanted = crate::mail_views::wanted(&m, &thread, false, history, |header| {
                 super::reading::sender_trusted(images_from, header, false)
-            })
+            });
+            n.apply_translated_wanted(&mut wanted);
+            wanted
         } else {
             Vec::new()
         };
@@ -442,6 +448,7 @@ impl Render for MessageWindow {
             images,
             dark,
             darkened,
+            translate: 0,
         };
         let cover = reply_rect
             .filter(|_| compose.is_some())
@@ -806,6 +813,13 @@ impl Render for MessageWindow {
             }))
             .on_action(cx.listener(|this, _: &ForwardMessage, window, cx| {
                 this.reply(ComposeKind::Forward, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &TranslateEmail, _, cx| {
+                let mail = this.mail(cx);
+                if mail.loaded {
+                    this.owner
+                        .update(cx, |n, cx| n.toggle_message_translation(mail, 0, cx));
+                }
             }))
             .on_action(cx.listener(|this, _: &MarkDone, window, cx| {
                 this.act(window, cx, mail::Change::Archive, |n, row, cx| {

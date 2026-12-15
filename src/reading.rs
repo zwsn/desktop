@@ -993,6 +993,7 @@ impl Nimbra {
         let latest_images = trusted(&mail.header);
         let mut wanted =
             crate::mail_views::wanted(mail, &thread, false, &self.history_shown, trusted);
+        self.apply_translated_wanted(&mut wanted);
         // The conversations beside it in the list: their latest email loaded and laid out,
         // hidden, so that moving to one (J, K, a click) shows it at once.
         let visible = self.visible();
@@ -1011,13 +1012,14 @@ impl Nimbra {
                         &other.header.message_id,
                         0,
                     ),
-                    html,
+                    html: std::borrow::Cow::Borrowed(html),
                     open: false,
                     latest: true,
                     // By field (not `account_of`): the views are changed below.
                     account: Some(other.account.as_deref().unwrap_or(&self.account_id)),
                     history: false,
                     images: trusted(&other.header),
+                    translate: 0,
                 });
             }
         }
@@ -1025,6 +1027,7 @@ impl Nimbra {
             images: self.original_images,
             dark: self.dark,
             darkened: self.darkens_mail(),
+            translate: 0,
         };
         // The window's first frame: last time's picture of the email, its view made at
         // the next one (making one takes a while).
@@ -2940,6 +2943,7 @@ impl Nimbra {
                 self.subject_row(t, m, 24., column - 2. * READER_SIDE, conv.selectable, cx)
             })
             .children(self.thread_banners(t, m, cx))
+            .children(self.translation_banner(t, m, cx))
             .children(self.code_card(t, m, cx))
             .children(self.event_cards(t, m, cx))
             .children(under)
@@ -3567,7 +3571,8 @@ impl Nimbra {
                                         cx.stop_propagation();
                                         this.toggle_text_size(index, window, cx)
                                     })),
-                            ),
+                            )
+                            .child(self.translate_header_button(t, mail, index, cx)),
                     )
                     // The latest message of a snoozed thread says when it comes back.
                     .children(
@@ -4836,7 +4841,17 @@ impl Nimbra {
             } else {
                 0.
             };
-        let title = balance_title(&mail.shown_subject(), size, (width - taken).max(0.), cx);
+        let tr_key = self.translation_key(mail, 0);
+        let translated_subject = self.translate.subject_for(&tr_key);
+        let original_subject = mail.shown_subject();
+        let shown_subject = match translated_subject {
+            Some((tr, false)) => tr.to_string(),
+            _ => original_subject.to_string(),
+        };
+        let bilingual_subject = translated_subject.and_then(|(tr, bilingual)| {
+            (bilingual && !tr.eq_ignore_ascii_case(&original_subject)).then(|| tr.to_string())
+        });
+        let title = balance_title(&shown_subject, size, (width - taken).max(0.), cx);
         let unsubscribe = link.is_some();
         let account = mail.account.clone();
         // Selectable as the messages' text is, ahead of it (`selection::SUBJECT`).
@@ -4856,10 +4871,25 @@ impl Nimbra {
             .items_center()
             .gap(dp(GAP))
             .child(
-                self.select_on_press(id, layout, selectable, cx)
+                div()
                     .flex_1()
                     .min_w(dp(0.))
-                    .child(subject_title(styled, size, t.text)),
+                    .flex()
+                    .flex_col()
+                    .gap(dp(3.))
+                    .child(
+                        self.select_on_press(id, layout, selectable, cx)
+                            .child(subject_title(styled, size, t.text)),
+                    )
+                    .when_some(bilingual_subject, |d, tr| {
+                        d.child(
+                            div()
+                                .text_size(dp((size - 4.).max(14.)))
+                                .line_height(dp((size - 4.).max(14.) + 6.))
+                                .text_color(t.text2)
+                                .child(tr),
+                        )
+                    }),
             )
             .when_some(link, |d, link| {
                 // Where it goes is the sender's choice, so the tooltip says.
@@ -5019,6 +5049,7 @@ impl Nimbra {
                 (own, has.then_some(old), 0.)
             }
             None => {
+                let blocks = self.translate.blocks_for(&key).unwrap_or(blocks);
                 // A long message (a log sent as text) shows its start, and the rest on asking.
                 let start = (!self.whole_shown.contains(&key))
                     .then(|| shown_start(blocks))

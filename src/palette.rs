@@ -68,6 +68,7 @@ const COMMANDS: &[(&str, &str, bool)] = &[
     ("trash", "trash", true),
     ("report-spam", "ban", true),
     ("toggle-original", "eye", true),
+    ("translate", "languages", true),
     ("open-in-window", "detach", true),
     ("print", "printer", true),
     ("find-from", "search", true),

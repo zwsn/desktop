@@ -102,6 +102,7 @@ actions-menu-empty-bin =
 # The reading pane's ⋯ menu.
 actions-menu-reader-view = Switch to reader view
 actions-menu-original = Switch to original
+actions-menu-translate = Translate email
 actions-menu-forward-attachment = Forward as attachment
 actions-menu-print-conversation = Print conversation…
 actions-menu-print-message = Print this message…

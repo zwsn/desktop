@@ -10,6 +10,7 @@ shortcuts-action-next = Next conversation
 shortcuts-action-prev = Previous conversation
 shortcuts-action-full-view = Full view
 shortcuts-action-toggle-original = Original formatting or reader
+shortcuts-action-translate = Translate email
 shortcuts-action-back = Go back
 shortcuts-action-forward = Go forward
 shortcuts-action-first = First conversation

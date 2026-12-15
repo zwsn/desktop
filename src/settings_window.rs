@@ -30,6 +30,9 @@ mod settings_smime;
 #[path = "settings_assistants.rs"]
 mod settings_assistants;
 
+#[path = "settings_translation.rs"]
+mod settings_translation;
+
 /// The app's icon on About, in points.
 const ABOUT_ICON: f32 = 96.;
 /// Above the sidebar's sections and the pane's heading. On a Mac the window's title bar is
@@ -308,6 +311,16 @@ pub(super) struct SettingsWindow {
     /// Settings › Assistants, once read (`settings_assistants`), and whether it is being.
     assistants: Option<settings_assistants::Assistants>,
     assistants_loading: bool,
+    /// Settings › Reading › Translation (`settings_translation`).
+    tr_base_url: Entity<TextInput>,
+    tr_model: Entity<TextInput>,
+    tr_api_key: Entity<TextInput>,
+    tr_secrets: crate::translate::Secrets,
+    tr_secrets_loaded: bool,
+    tr_secrets_loading: bool,
+    tr_synced: bool,
+    tr_testing: bool,
+    tr_test: Option<Result<String, String>>,
     /// Privacy & Security › Blocked senders: each account's blocked addresses (account id,
     /// address, its senders), read from the account's store when the section shows (and
     /// again whenever this window is brought forward); `None` until read.
@@ -434,6 +447,19 @@ impl SettingsWindow {
         let alias_address = field(cx, || "name@domain".into());
         let alias_name = field(cx, || t!("settings-alias-name-placeholder"));
         let custom_hex = field(cx, || "#6e5cf6".into());
+        let tr_base_url = field(cx, || "https://api.openai.com/v1".into());
+        let tr_model = field(cx, || "gpt-4o-mini".into());
+        let tr_api_key = cx.new(|cx| {
+            let mut input = TextInput::translated(
+                cx,
+                || t!("settings-translate-key-openai"),
+                t.faint,
+                t.violet,
+            );
+            input.tab_moves_focus();
+            input.set_secret(true);
+            input
+        });
         let sidebar_focus = cx.focus_handle().tab_stop(true);
         let mut subscriptions = subscriptions;
         let record_focus = cx.focus_handle();
@@ -499,6 +525,25 @@ impl SettingsWindow {
                 this.nickname_changed(cx);
             }
         }));
+        subscriptions.push(
+            cx.subscribe(&tr_base_url, |this, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Changed) {
+                    this.tr_base_url_changed(cx);
+                }
+            }),
+        );
+        subscriptions.push(cx.subscribe(&tr_model, |this, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Changed) {
+                this.tr_model_changed(cx);
+            }
+        }));
+        subscriptions.push(
+            cx.subscribe(&tr_api_key, |this, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Changed) {
+                    this.tr_api_key_changed(cx);
+                }
+            }),
+        );
         SettingsWindow {
             text_slider: Default::default(),
             owner,
@@ -566,6 +611,15 @@ impl SettingsWindow {
             armed: None,
             assistants: None,
             assistants_loading: false,
+            tr_base_url,
+            tr_model,
+            tr_api_key,
+            tr_secrets: crate::translate::Secrets::default(),
+            tr_secrets_loaded: false,
+            tr_secrets_loading: false,
+            tr_synced: false,
+            tr_testing: false,
+            tr_test: None,
             confirm_remove: asking,
             dialog_focus,
             dialog_buttons: [cx.focus_handle(), cx.focus_handle()],
@@ -4516,6 +4570,7 @@ impl SettingsWindow {
         }
         let mut out = vec![group(t, None, rows)];
         out.extend(self.images_from(t, cx));
+        out.extend(self.translation_section(t, cx));
         out
     }
 

@@ -255,6 +255,51 @@ settings-reader-images-detail = 关闭后可专注阅读文字。仍可单独显
 settings-dark-emails = 在深色主题中调暗邮件
 settings-dark-emails-detail = 图片保留原有颜色。
 
+# Settings › Reading › Translation
+
+settings-translate = 邮件翻译
+settings-translate-enable = 启用邮件翻译
+settings-translate-enable-detail = 语言检测完全在本地运行。仅当你翻译邮件时，正文才会发送到下方配置的服务商。
+settings-translate-target = 目标语言
+settings-translate-target-detail = 仅在检测到邮件语言与目标语言不同时才提示翻译。
+settings-translate-target-system = 跟随系统语言（{ $lang }）
+settings-translate-display = 显示方式
+settings-translate-display-detail = 阅读邮件时仍可随时切换原文、译文或双语对照。
+settings-translate-display-only = 仅译文
+settings-translate-display-bilingual = 双语对照
+settings-translate-auto = 自动翻译其他语言
+settings-translate-auto-detail = 打开其他语言的邮件时自动开始翻译。
+settings-translate-provider = 翻译服务商
+settings-translate-provider-detail = OpenAI 兼容格式支持 OpenAI、DeepSeek、本地 Ollama 或自定义接口。
+settings-translate-provider-openai = OpenAI 兼容
+settings-translate-provider-deepl = DeepL
+settings-translate-preset = 预设
+settings-translate-preset-openai = OpenAI
+settings-translate-preset-deepseek = DeepSeek
+settings-translate-preset-ollama = Ollama（本地）
+settings-translate-preset-custom = 自定义
+settings-translate-base-url = 接口地址
+settings-translate-model = 模型名称
+settings-translate-api-key = API 密钥
+settings-translate-api-key-detail = 加密存储在{ -secrets }中。
+settings-translate-api-key-local = 本地地址（如 Ollama）可留空。
+settings-translate-key-openai = sk-...
+settings-translate-key-deepl = DeepL API 密钥
+settings-translate-key-optional = 本地服务可留空
+settings-translate-deepl-plan = DeepL 版本
+settings-translate-deepl-free = 免费版
+settings-translate-deepl-pro = 专业版
+settings-translate-connection = 连接测试
+settings-translate-test = 测试连接
+settings-translate-testing = 正在测试翻译服务…
+settings-translate-testing-button = 测试中…
+settings-translate-test-detail = 发送一句简短示例以验证接口地址和密钥。
+settings-translate-test-ok = 连接成功：{ $sample }
+settings-translate-clear-cache = 清除缓存
+settings-translate-cache-cleared = 已清除翻译缓存。
+settings-translate-always-list = 始终翻译的语言
+settings-translate-never-list = 永不翻译的语言
+
 # Settings › Composing
 
 settings-undo-send = 撤销发送

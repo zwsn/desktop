@@ -26,7 +26,7 @@ use crate::app::{
     PickUp, Prev, Print, PrintMessage, Reload, Reply, ReplyAll, ReportSpam, SaveDraft,
     SelectAllThreads, SendLaterMenu, SendMail, SendScheduledNow, ToggleFullCompose, ToggleList,
     ToggleOriginal, TogglePalette, ToggleReaderImages, ToggleShortcuts, ToggleSidebar, ToggleStar,
-    ToggleTheme, Trash, Undo,
+    ToggleTheme, TranslateEmail, Trash, Undo,
 };
 
 /// The operating system key bindings are read and written for: GPUI spells the platform
@@ -134,6 +134,13 @@ pub static TABLE: &[Shortcut] = {
             &["shift-v"],
             M,
             boxed::<ToggleOriginal>,
+        ),
+        s(
+            "translate",
+            Reading,
+            &["shift-t"],
+            M,
+            boxed::<TranslateEmail>,
         ),
         s("back", Reading, &["cmd-["], None, boxed::<Back>),
         s("forward", Reading, &["cmd-]"], None, boxed::<Forward>),
@@ -1216,6 +1223,7 @@ mod tests {
         ("s", M, "ToggleStar"),
         ("u", M, "MarkUnread"),
         ("shift-v", M, "ToggleOriginal"),
+        ("shift-t", M, "TranslateEmail"),
         ("cmd-backspace", M, "Trash"),
         ("backspace", M, "Trash"),
         ("delete", M, "Trash"),

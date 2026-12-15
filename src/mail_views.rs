@@ -24,6 +24,8 @@ pub struct Look {
     pub dark: bool,
     /// Light emails given a dark page (`dark_mail.js`).
     pub darkened: bool,
+    /// Non-zero when this slot renders translated HTML; bumped on mode toggle.
+    pub translate: u64,
 }
 
 /// Where a conversation was scrolled to at the last frame and when that changed, to tell
@@ -89,7 +91,7 @@ impl Cover {
 /// changes under its key, so it is only read when the view is made or its look changes.
 pub struct Wanted<'a> {
     pub key: String,
-    pub html: &'a str,
+    pub html: std::borrow::Cow<'a, str>,
     /// Shown, as its message is open. A folded one is loaded and laid out hidden, at the
     /// column's width, so its message opens straight to its height.
     pub open: bool,
@@ -103,6 +105,8 @@ pub struct Wanted<'a> {
     /// Its remote images load although the look holds them back: its sender is one whose
     /// images always load (`reading::sender_trusted`).
     pub images: bool,
+    /// Translation revision for this message (`0` for original).
+    pub translate: u64,
 }
 
 pub enum Event {
@@ -201,6 +205,7 @@ impl Kept {
                 images: self.images,
                 dark: self.dark,
                 darkened: self.darkened,
+                translate: 0,
             },
             image: Arc::new(RenderImage::new([image::Frame::new(pixels)])),
             shown,
@@ -678,12 +683,14 @@ impl MailViews {
             account: own,
             history,
             images,
+            translate,
         } in wanted
         {
             // This message's own look: the thread's, with its images let in when its sender
-            // is trusted.
+            // is trusted, and its translation revision when translated.
             let look = Look {
                 images: look.images || images,
+                translate,
                 ..look
             };
             let slot = match self.slots.get(&key) {
@@ -769,6 +776,7 @@ impl MailViews {
                 slot.loaded.set(false);
                 slot.drop_snapshot();
                 slot.view.set_dark(look.dark, look.darkened);
+                let html = html.as_ref();
                 let parts = crate::quoted::split(html);
                 slot.has_history.set(!history && parts.is_some());
                 let page = parts.map(|(own, old)| if history { old } else { own });
@@ -1230,12 +1238,13 @@ pub fn wanted<'a>(
                 .map(move |(key, history)| Wanted {
                     history,
                     key,
-                    html,
+                    html: std::borrow::Cow::Borrowed(html),
                     open,
                     // In a window of its own every message is open at once: none grows into place.
                     latest: index == 0 || all,
                     account: None,
                     images,
+                    translate: 0,
                 })
         })
         .collect()

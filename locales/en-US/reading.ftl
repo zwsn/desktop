@@ -252,3 +252,23 @@ reading-smime-mismatch-detail = The signature is valid, but its certificate is f
 reading-smime-invalid-detail = The message changed after it was signed, or the signature is damaged.
 reading-smime-encrypted-detail = This message was encrypted for you, and decrypted on this { -device }.
 reading-smime-locked-detail = This message is encrypted for a certificate that isn’t on this { -device }. Import it in Settings to read it.
+
+## Translation
+
+translate-configure-first = Turn on and configure translation in Settings › Reading first.
+translate-nothing = There is no text in this message to translate.
+translate-working = Translating to { $target }…
+translate-working-short = Translating…
+translate-retry = Retry
+translate-settings = Settings
+translate-done-from = Translated from { $source } to { $target }
+translate-done = Translated to { $target }
+translate-show-translation = Show translation
+translate-show-original = Show original
+translate-mode-only = Translation only
+translate-mode-bilingual = Bilingual
+translate-always = Always translate
+translate-never = Never translate
+translate-detected = Detected { $source }
+translate-to = Translate to { $target }
+translate-message = Translate this message

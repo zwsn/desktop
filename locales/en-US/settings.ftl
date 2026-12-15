@@ -258,6 +258,51 @@ settings-reader-images-detail = Turn off for plain reading. An email with images
 settings-dark-emails = Darken emails in dark theme
 settings-dark-emails-detail = Pictures keep their colours.
 
+# Settings › Reading › Translation
+
+settings-translate = Translation
+settings-translate-enable = Translate emails
+settings-translate-enable-detail = Language detection runs locally. Email text is only sent to the provider you configure below.
+settings-translate-target = Target language
+settings-translate-target-detail = Offers translation only when an email is in another language.
+settings-translate-target-system = System language ({ $lang })
+settings-translate-display = Display style
+settings-translate-display-detail = You can still switch between original, translated, and bilingual on any email.
+settings-translate-display-only = Translated only
+settings-translate-display-bilingual = Bilingual
+settings-translate-auto = Auto-translate other languages
+settings-translate-auto-detail = Translates emails in other languages automatically when opened.
+settings-translate-provider = Provider
+settings-translate-provider-detail = OpenAI-compatible works with OpenAI, DeepSeek, local Ollama, or custom endpoints.
+settings-translate-provider-openai = OpenAI-compatible
+settings-translate-provider-deepl = DeepL
+settings-translate-preset = Preset
+settings-translate-preset-openai = OpenAI
+settings-translate-preset-deepseek = DeepSeek
+settings-translate-preset-ollama = Ollama (Local)
+settings-translate-preset-custom = Custom
+settings-translate-base-url = Base URL
+settings-translate-model = Model
+settings-translate-api-key = API key
+settings-translate-api-key-detail = Stored encrypted in { -secrets }.
+settings-translate-api-key-local = Optional for localhost endpoints such as Ollama.
+settings-translate-key-openai = sk-...
+settings-translate-key-deepl = DeepL API key
+settings-translate-key-optional = Optional for localhost
+settings-translate-deepl-plan = DeepL plan
+settings-translate-deepl-free = Free
+settings-translate-deepl-pro = Pro
+settings-translate-connection = Connection
+settings-translate-test = Test connection
+settings-translate-testing = Testing translation provider…
+settings-translate-testing-button = Testing…
+settings-translate-test-detail = Sends a short sample sentence to verify your endpoint and key.
+settings-translate-test-ok = Connected: { $sample }
+settings-translate-clear-cache = Clear cache
+settings-translate-cache-cleared = Translation cache cleared.
+settings-translate-always-list = Always translate languages
+settings-translate-never-list = Never translate languages
+
 # Settings › Composing
 
 settings-undo-send = Undo send

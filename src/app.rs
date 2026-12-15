@@ -129,6 +129,9 @@ mod app_tests;
 #[path = "swiping.rs"]
 mod swiping;
 
+#[path = "reading_translate.rs"]
+mod reading_translate;
+
 #[path = "desk.rs"]
 mod desk;
 
@@ -198,6 +201,8 @@ actions!(
         AttachFiles,
         SendLaterMenu,
         ToggleOriginal,
+        /// Translates the open email or switches back to the original.
+        TranslateEmail,
         /// Turns images in the reader off, or on again (`Settings::reader_images`).
         ToggleReaderImages,
         FocusSearch,
@@ -929,6 +934,8 @@ pub struct Nimbra {
     /// Messages to send later, from this Mac.
     scheduled: Vec<Scheduled>,
     /// Scheduled drafts being sent right now.
+    /// Email translation config, detection results, and active translations (`translate/`).
+    pub(super) translate: crate::translate::State,
     sending_scheduled: HashSet<String>,
     /// The other accounts' send-later lists, as last read, by the account keeping each.
     scheduled_away: HashMap<String, Vec<Scheduled>>,
@@ -1845,6 +1852,7 @@ impl Nimbra {
             unlisted_tries: 0,
             unlisted_waiting: false,
             update_checking: false,
+            translate: crate::translate::State::load(),
             update_progress: None,
             update_window: None,
             update_window_for: None,
@@ -4428,6 +4436,7 @@ impl Nimbra {
         }
         self.watch_edge(window, cx);
         self.open_new_unread(cx);
+        self.prepare_selected_translation(cx);
         let place = self.sidebar_place(0.);
         // 1 while the sidebar floats, down to 0 as it docks.
         let afloat = place.map_or(0., |place| place.inset / FLOAT_INSET);
@@ -4555,6 +4564,9 @@ impl Nimbra {
                 cx.listener(|this, _: &SendLaterMenu, window, cx| this.open_send_later(window, cx)),
             )
             .on_action(cx.listener(|this, _: &ToggleOriginal, _, cx| this.toggle_original(cx)))
+            .on_action(
+                cx.listener(|this, _: &TranslateEmail, _, cx| this.toggle_selected_translation(cx)),
+            )
             .on_action(cx.listener(|this, _: &FocusSearch, _, cx| this.focus_search(cx)))
             .on_action(
                 cx.listener(|this, _: &ToggleFullCompose, _, cx| this.toggle_compose_window(cx)),

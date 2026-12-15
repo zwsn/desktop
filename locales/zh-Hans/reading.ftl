@@ -228,3 +228,23 @@ reading-smime-mismatch-detail = 签名有效，但其证书属于另一个地址
 reading-smime-invalid-detail = 邮件在签名后被更改，或签名已损坏。
 reading-smime-encrypted-detail = 这封邮件是为你加密的，并已在这台{ -device }上解密。
 reading-smime-locked-detail = 这封邮件是为一个不在这台{ -device }上的证书加密的。请在设置中导入该证书以阅读邮件。
+
+## Translation
+
+translate-configure-first = 请先在“设置 › 阅读”中启用并配置邮件翻译。
+translate-nothing = 此邮件中没有可翻译的文本。
+translate-working = 正在翻译为{ $target }…
+translate-working-short = 正在翻译…
+translate-retry = 重试
+translate-settings = 设置
+translate-done-from = 已从{ $source }翻译为{ $target }
+translate-done = 已翻译为{ $target }
+translate-show-translation = 显示译文
+translate-show-original = 显示原文
+translate-mode-only = 仅译文
+translate-mode-bilingual = 双语对照
+translate-always = 始终翻译
+translate-never = 永不翻译
+translate-detected = 检测到{ $source }
+translate-to = 翻译为{ $target }
+translate-message = 翻译此邮件

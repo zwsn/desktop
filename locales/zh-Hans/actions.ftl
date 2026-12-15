@@ -97,6 +97,7 @@ actions-menu-empty-bin =
 # The reading pane's ⋯ menu.
 actions-menu-reader-view = 切换到阅读器视图
 actions-menu-original = 切换到原始格式
+actions-menu-translate = 翻译邮件
 actions-menu-forward-attachment = 作为附件转发
 actions-menu-print-conversation = 打印对话…
 actions-menu-print-message = 打印此邮件…

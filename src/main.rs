@@ -73,6 +73,7 @@ mod taskbar;
 mod theme;
 mod toast;
 mod tooltip;
+mod translate;
 mod tray;
 mod turns;
 mod ui;
@@ -171,6 +172,7 @@ static ICONS: &[(&str, &[u8])] = icons![
     "file",
     "image",
     "link",
+    "languages",
     "sun",
     "moon",
     "sidebar",

@@ -7,6 +7,8 @@ use super::*;
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum MoreAction {
     ToggleOriginal,
+    /// Translate the open email or switch back to the original.
+    Translate,
     /// Hide or show the conversation's images in the reader (`flip_open_images`).
     ToggleImages,
     /// Mark as read or unread, whichever the thread is not (`toggle_unread`).
@@ -2523,6 +2525,20 @@ impl Nimbra {
         ));
         // Forward's other way, which the toolbar has no room for (not a draft's).
         if !draft {
+            if let Some(mail) = self.mails.get(self.selected) {
+                let key = self.translation_key(mail, 0);
+                let translated = self
+                    .translate
+                    .results
+                    .get(&key)
+                    .is_some_and(|r| r.showing != crate::translate::ViewMode::Original);
+                let label = if translated {
+                    t!("translate-show-original")
+                } else {
+                    t!("actions-menu-translate")
+                };
+                items.push((MoreAction::Translate, "languages", label));
+            }
             items.push(remind_item());
             items.push((
                 MoreAction::ForwardAsAttachment,
@@ -2659,6 +2675,7 @@ impl Nimbra {
             }
             (Menu::More, index) => match self.more_actions.get(index).copied() {
                 Some(MoreAction::ToggleOriginal) => self.toggle_original(cx),
+                Some(MoreAction::Translate) => self.toggle_selected_translation(cx),
                 Some(MoreAction::ToggleImages) => self.flip_open_images(cx),
                 Some(MoreAction::ToggleRead) => self.toggle_unread(cx),
                 Some(MoreAction::Remind) => self.open_remind_menu(cx),

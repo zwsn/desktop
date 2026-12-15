@@ -10,6 +10,7 @@ shortcuts-action-next = 下一个对话
 shortcuts-action-prev = 上一个对话
 shortcuts-action-full-view = 全屏阅读
 shortcuts-action-toggle-original = 原始格式或阅读器
+shortcuts-action-translate = 翻译邮件
 shortcuts-action-back = 后退
 shortcuts-action-forward = 前进
 shortcuts-action-first = 第一个对话

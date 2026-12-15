@@ -1477,6 +1477,12 @@ impl Nimbra {
         self.synced_to.clear();
         self.notify_feeds.remove(&self.account_id);
         self.forget_checked();
+        self.translate.clear_runtime();
+        cx.background_executor()
+            .spawn(async {
+                crate::translate::config::clear_cache();
+            })
+            .detach();
         self.notice = Some(t!("accounts-cleared"));
         self.fetch_inbox(cx);
         cx.notify();
